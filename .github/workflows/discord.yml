@@ -1,14 +1,11 @@
 # Discord に自動で知らせる
-# README が main で変わったら #お知らせ、Issue が作られた・コメントが付いた・閉じられた・担当が付いたら #タスク へ。
+# Issue が作られた・コメントが付いた・閉じられた・担当が付いたら #タスク へ。#お知らせ には手で動かしたときだけ送る。
 # 使う Secrets（リポジトリの Settings → Secrets and variables → Actions）:
 #   DISCORD_WEBHOOK_NEWS   … #お知らせ の webhook URL
 #   DISCORD_WEBHOOK_TASKS  … #タスク の webhook URL
 name: discord
 
 on:
-  push:
-    branches: [main]
-    paths: [README.md]
   issues:
     types: [opened, closed, reopened, assigned]
   issue_comment:
@@ -39,21 +36,6 @@ jobs:
           jq -n '{content: "📄 企画書（セコムに出した物の公開版）。まずこれを読んでください。", allowed_mentions: {parse: []}}' > payload.json
           curl -sS -f -F "payload_json=<payload.json" -F "files[0]=@docs/企画書.pdf;filename=kikakusho.pdf" "$WEBHOOK"
 
-  readme:
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    steps:
-      - name: README の更新を #お知らせ へ
-        env:
-          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_NEWS }}
-          WHO: ${{ github.event.head_commit.author.name }}
-          MSG: ${{ github.event.head_commit.message }}
-          URL: ${{ github.server_url }}/${{ github.repository }}/blob/main/README.md
-        run: |
-          if [ -z "$WEBHOOK" ]; then echo 'webhook 未設定'; exit 0; fi
-          TEXT=$(printf '📢 README が更新されました（%s）\n%s\n%s' "$WHO" "$MSG" "$URL")
-          jq -n --arg c "$TEXT" '{content: $c[0:1900], allowed_mentions: {parse: []}}' \
-            | curl -sS -f -H 'Content-Type: application/json' -d @- "$WEBHOOK"
 
   issue:
     # Pull Request へのコメントは流さない
