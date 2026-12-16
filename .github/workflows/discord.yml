@@ -1,0 +1,62 @@
+# Discord に自動で知らせる
+# README が main で変わったら #お知らせ、Issue が作られた・コメントが付いた・閉じられた・担当が付いたら #タスク へ。
+# 使う Secrets（リポジトリの Settings → Secrets and variables → Actions）:
+#   DISCORD_WEBHOOK_NEWS   … #お知らせ の webhook URL
+#   DISCORD_WEBHOOK_TASKS  … #タスク の webhook URL
+name: discord
+
+on:
+  push:
+    branches: [main]
+    paths: [README.md]
+  issues:
+    types: [opened, closed, reopened, assigned]
+  issue_comment:
+    types: [created]
+
+jobs:
+  readme:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: README の更新を #お知らせ へ
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_NEWS }}
+          WHO: ${{ github.event.head_commit.author.name }}
+          MSG: ${{ github.event.head_commit.message }}
+          URL: ${{ github.server_url }}/${{ github.repository }}/blob/main/README.md
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo 'webhook 未設定'; exit 0; fi
+          TEXT=$(printf '📢 README が更新されました（%s）\n%s\n%s' "$WHO" "$MSG" "$URL")
+          jq -n --arg c "$TEXT" '{content: $c[0:1900], allowed_mentions: {parse: []}}' \
+            | curl -sS -f -H 'Content-Type: application/json' -d @- "$WEBHOOK"
+
+  issue:
+    # Pull Request へのコメントは流さない
+    if: github.event_name == 'issues' || (github.event_name == 'issue_comment' && !github.event.issue.pull_request)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Issue の動きを #タスク へ
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_TASKS }}
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          COMMENTER: ${{ github.event.comment.user.login }}
+          NUM: ${{ github.event.issue.number }}
+          TITLE: ${{ github.event.issue.title }}
+          URL: ${{ github.event.issue.html_url }}
+          ASSIGNEES: ${{ join(github.event.issue.assignees.*.login, ', ') }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo 'webhook 未設定'; exit 0; fi
+          if [ "$EVENT" = issue_comment ]; then ACTION=commented; fi
+          case "$ACTION" in
+            opened)   HEAD="🆕 新しいタスク" ;;
+            closed)   HEAD="✅ 完了" ;;
+            reopened) HEAD="↩️ やり直し" ;;
+            assigned) HEAD="🙋 担当が決まりました" ;;
+            commented) HEAD="💬 $COMMENTER さんがコメント" ;;
+          esac
+          WHO=${ASSIGNEES:-まだ}
+          TEXT=$(printf '%s #%s %s\n担当：%s\n%s' "$HEAD" "$NUM" "$TITLE" "$WHO" "$URL")
+          jq -n --arg c "$TEXT" '{content: $c[0:1900], allowed_mentions: {parse: []}}' \
+            | curl -sS -f -H 'Content-Type: application/json' -d @- "$WEBHOOK"
