@@ -13,8 +13,13 @@ on:
     types: [opened, closed, reopened, assigned]
   issue_comment:
     types: [created]
-  # 手で動かす：企画書の PDF を #お知らせ に貼る
+  # 手で動かす：message があればその文を、無ければ企画書の PDF を #お知らせ に貼る
   workflow_dispatch:
+    inputs:
+      message:
+        description: '#お知らせ に送る文（空なら企画書の PDF）'
+        required: false
+        default: ''
 
 jobs:
   pdf:
@@ -22,10 +27,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: 企画書を #お知らせ へ
+      - name: 文か企画書を #お知らせ へ
         env:
           WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_NEWS }}
+          MESSAGE: ${{ inputs.message }}
         run: |
+          if [ -n "$MESSAGE" ]; then
+            jq -n --arg c "$MESSAGE" '{content: $c[0:1900], allowed_mentions: {parse: ["everyone"]}}' | curl -sS -f -H 'Content-Type: application/json' -d @- "$WEBHOOK"
+            exit 0
+          fi
           jq -n '{content: "📄 企画書（セコムに出した物の公開版）。まずこれを読んでください。", allowed_mentions: {parse: []}}' > payload.json
           curl -sS -f -F "payload_json=<payload.json" -F "files[0]=@docs/企画書.pdf;filename=kikakusho.pdf" "$WEBHOOK"
 
