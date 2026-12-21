@@ -241,41 +241,102 @@
   }
 
   // =========================================================================
-  // 架空の街マップ描画（完全オフライン SVG）
+  // 監視センター風マップ描画（完全オフライン SVG・街区／細街路／線路／川）
   // =========================================================================
   function buildFictionalMapBaseMarkup(width, height) {
     return `
-      <rect x="0" y="0" width="${width}" height="${height}" fill="#eef3f7" />
-      <!-- 架空の川（さくら川） -->
-      <path d="M 0 ${height * 0.84} Q ${width * 0.35} ${height * 0.72}, ${width * 0.65} ${height * 0.88} T ${width} ${height * 0.78}"
-            fill="none" stroke="#c7e0f4" stroke-width="26" stroke-linecap="round" />
-      <!-- 架空の公園（桜ヶ丘公園） -->
-      <rect x="${width * 0.62}" y="${height * 0.14}" width="${width * 0.24}" height="${height * 0.22}" rx="16" fill="#d9eedf" stroke="#b5dfc1" />
-      <text x="${width * 0.74}" y="${height * 0.26}" text-anchor="middle" font-size="13" fill="#2f6846" font-weight="700">桜ヶ丘公園（架空）</text>
-      <!-- 主要道路 -->
-      <g stroke="#ffffff" stroke-width="10" stroke-linecap="round">
+      <rect x="0" y="0" width="${width}" height="${height}" fill="#ebeef1" />
+
+      <!-- 街区（建物ブロックの淡いシルエット） -->
+      <g fill="#e1e6ea">
+        <rect x="24" y="20" width="76" height="54" rx="3" />
+        <rect x="114" y="20" width="74" height="44" rx="3" />
+        <rect x="224" y="20" width="90" height="44" rx="3" />
+        <rect x="330" y="20" width="60" height="44" rx="3" />
+        <rect x="416" y="20" width="78" height="44" rx="3" />
+        <rect x="24" y="106" width="76" height="62" rx="3" />
+        <rect x="114" y="106" width="74" height="62" rx="3" />
+        <rect x="224" y="106" width="84" height="62" rx="3" />
+        <rect x="322" y="106" width="68" height="62" rx="3" />
+        <rect x="416" y="106" width="76" height="62" rx="3" />
+        <rect x="24" y="194" width="76" height="96" rx="3" />
+        <rect x="114" y="194" width="74" height="96" rx="3" />
+        <rect x="224" y="194" width="84" height="96" rx="3" />
+        <rect x="322" y="194" width="68" height="96" rx="3" />
+        <rect x="416" y="194" width="76" height="96" rx="3" />
+        <rect x="512" y="194" width="82" height="96" rx="3" />
+        <rect x="616" y="194" width="82" height="96" rx="3" />
+        <rect x="712" y="194" width="68" height="96" rx="3" />
+        <rect x="24" y="318" width="76" height="72" rx="3" />
+        <rect x="114" y="318" width="74" height="72" rx="3" />
+        <rect x="224" y="318" width="84" height="72" rx="3" />
+        <rect x="322" y="318" width="68" height="72" rx="3" />
+        <rect x="416" y="318" width="76" height="72" rx="3" />
+        <rect x="512" y="318" width="82" height="72" rx="3" />
+        <rect x="616" y="318" width="82" height="72" rx="3" />
+      </g>
+
+      <!-- 桜ヶ丘公園（緑地＋遊歩道） -->
+      <rect x="${width * 0.64}" y="${height * 0.05}" width="${width * 0.30}" height="${height * 0.28}" rx="12" fill="#d7eadc" stroke="#bcd9c4" stroke-width="1.2" />
+      <path d="M ${width * 0.66} ${height * 0.19} Q ${width * 0.78} ${height * 0.12}, ${width * 0.91} ${height * 0.24}" fill="none" stroke="#eff7f1" stroke-width="3" stroke-dasharray="4 3" />
+
+      <!-- 細街路グリッド -->
+      <g stroke="#f7f9fa" stroke-width="3">
+        <line x1="0" y1="${height * 0.16}" x2="${width * 0.63}" y2="${height * 0.16}" />
+        <line x1="0" y1="${height * 0.48}" x2="${width}" y2="${height * 0.48}" />
+        <line x1="0" y1="${height * 0.74}" x2="${width}" y2="${height * 0.74}" />
+        <line x1="${width * 0.13}" y1="0" x2="${width * 0.13}" y2="${height}" />
+        <line x1="${width * 0.39}" y1="0" x2="${width * 0.39}" y2="${height}" />
+        <line x1="${width * 0.63}" y1="${height * 0.33}" x2="${width * 0.63}" y2="${height}" />
+        <line x1="${width * 0.88}" y1="${height * 0.33}" x2="${width * 0.88}" y2="${height}" />
+      </g>
+
+      <!-- さくら川 -->
+      <path d="M 0 ${height * 0.88} Q ${width * 0.32} ${height * 0.77}, ${width * 0.64} ${height * 0.90} T ${width} ${height * 0.82}"
+            fill="none" stroke="#bddbf0" stroke-width="24" stroke-linecap="round" />
+      <path d="M 0 ${height * 0.88} Q ${width * 0.32} ${height * 0.77}, ${width * 0.64} ${height * 0.90} T ${width} ${height * 0.82}"
+            fill="none" stroke="#d4e8f7" stroke-width="14" stroke-linecap="round" />
+
+      <!-- 主要幹線道路（縁取り＋路面） -->
+      <g stroke="#cbd5e1" stroke-width="12" stroke-linecap="round">
         <line x1="0" y1="${height * 0.36}" x2="${width}" y2="${height * 0.36}" />
         <line x1="0" y1="${height * 0.62}" x2="${width}" y2="${height * 0.62}" />
         <line x1="${width * 0.26}" y1="0" x2="${width * 0.26}" y2="${height}" />
         <line x1="${width * 0.50}" y1="0" x2="${width * 0.50}" y2="${height}" />
-        <line x1="${width * 0.76}" y1="0" x2="${width * 0.76}" y2="${height}" />
+        <line x1="${width * 0.76}" y1="${height * 0.33}" x2="${width * 0.76}" y2="${height}" />
       </g>
-      <g stroke="#cbd5e1" stroke-width="1" stroke-dasharray="6 6">
+      <g stroke="#ffffff" stroke-width="9" stroke-linecap="round">
         <line x1="0" y1="${height * 0.36}" x2="${width}" y2="${height * 0.36}" />
+        <line x1="0" y1="${height * 0.62}" x2="${width}" y2="${height * 0.62}" />
+        <line x1="${width * 0.26}" y1="0" x2="${width * 0.26}" y2="${height}" />
         <line x1="${width * 0.50}" y1="0" x2="${width * 0.50}" y2="${height}" />
+        <line x1="${width * 0.76}" y1="${height * 0.33}" x2="${width * 0.76}" y2="${height}" />
       </g>
-      <!-- 架空の駅・ランドマーク -->
-      <rect x="${width * 0.17}" y="${height * 0.14}" width="118" height="30" rx="6" fill="#ffffff" stroke="#94a3b8" />
-      <text x="${width * 0.17 + 59}" y="${height * 0.14 + 19}" text-anchor="middle" font-size="12" fill="#334155" font-weight="700">桜ヶ丘駅（架空）</text>
-      <rect x="${width * 0.43}" y="${height * 0.66}" width="110" height="26" rx="6" fill="#ffffff" stroke="#cbd5e1" />
-      <text x="${width * 0.43 + 55}" y="${height * 0.66 + 17}" text-anchor="middle" font-size="11" fill="#475569">みどり商店街（架空）</text>
+
+      <!-- 鉄道路線（さくら線） -->
+      <line x1="0" y1="${height * 0.19}" x2="${width * 0.64}" y2="${height * 0.19}" stroke="#64748b" stroke-width="4" />
+      <line x1="0" y1="${height * 0.19}" x2="${width * 0.64}" y2="${height * 0.19}" stroke="#ffffff" stroke-width="2" stroke-dasharray="10 10" />
+
+      <!-- 駅ホーム＆地名ラベル（白縁取りで控えめに配置） -->
+      <rect x="${width * 0.05}" y="${height * 0.17}" width="56" height="16" rx="3" fill="#475569" />
+      <text x="${width * 0.05 + 28}" y="${height * 0.17 + 11.5}" text-anchor="middle" font-size="9.5" fill="#ffffff" font-weight="700">桜ヶ丘駅</text>
+
+      <text x="${width * 0.79}" y="${height * 0.19}" text-anchor="middle" font-size="11.5" fill="#3a6b4c" font-weight="700"
+            style="paint-order:stroke; stroke:rgba(255,255,255,0.85); stroke-width:3px;">桜ヶ丘公園</text>
+
+      <text x="${width * 0.63}" y="${height * 0.60}" text-anchor="middle" font-size="10.5" fill="#526575" font-weight="700"
+            style="paint-order:stroke; stroke:rgba(255,255,255,0.9); stroke-width:3px;">みどり商店街</text>
+
+      <text x="${width * 0.20}" y="${height * 0.87}" text-anchor="middle" font-size="10" fill="#3b76a3" font-weight="700"
+            style="paint-order:stroke; stroke:rgba(255,255,255,0.8); stroke-width:2.5px;">さくら川</text>
+
       <!-- スケールバー（100m = 80px） -->
-      <g transform="translate(${width - 115}, ${height - 26})">
-        <rect x="-8" y="-14" width="102" height="22" rx="4" fill="rgba(255,255,255,0.85)" />
-        <line x1="0" y1="0" x2="80" y2="0" stroke="#16325c" stroke-width="3" />
-        <line x1="0" y1="-4" x2="0" y2="4" stroke="#16325c" stroke-width="2" />
-        <line x1="80" y1="-4" x2="80" y2="4" stroke="#16325c" stroke-width="2" />
-        <text x="40" y="-4" text-anchor="middle" font-size="10" fill="#16325c" font-weight="700">100 m</text>
+      <g transform="translate(${width - 110}, ${height - 22})">
+        <rect x="-8" y="-14" width="98" height="20" rx="3" fill="rgba(255,255,255,0.88)" />
+        <line x1="0" y1="0" x2="80" y2="0" stroke="#1f536e" stroke-width="2.5" />
+        <line x1="0" y1="-4" x2="0" y2="4" stroke="#1f536e" stroke-width="1.8" />
+        <line x1="80" y1="-4" x2="80" y2="4" stroke="#1f536e" stroke-width="1.8" />
+        <text x="40" y="-4" text-anchor="middle" font-size="9.5" fill="#1f536e" font-weight="700">100 m</text>
       </g>
     `;
   }
@@ -294,45 +355,55 @@
 
     const lineColor =
       sim.alertState === "alert"
-        ? "#dc2626"
+        ? "#c02626"
         : sim.alertState === "warn"
-        ? "#d97706"
+        ? "#b45309"
         : sim.alertState === "lost"
         ? "#6b7280"
         : "#64748b";
 
+    // ピン同士が近いときもラベルが重ならないように上下・左右へオフセット
+    const offenderAbove = o.y <= v.y;
+    const vLabelY = offenderAbove ? v.y + 26 : v.y - 18;
+    const oLabelY = offenderAbove ? o.y - 18 : o.y + 26;
+    const oLabelText = sim.signalLost ? "加害者(最終)" : "加害者";
+
     svg.innerHTML = `
       ${buildFictionalMapBaseMarkup(800, 500)}
       <!-- 予告・接近ゾーン（被害者中心） -->
-      <circle cx="${v.x}" cy="${v.y}" r="${warnR}" fill="rgba(245, 158, 11, 0.08)" stroke="#f59e0b" stroke-width="2" stroke-dasharray="8 6" />
-      <circle cx="${v.x}" cy="${v.y}" r="${alertR}" fill="rgba(220, 38, 38, 0.12)" stroke="#dc2626" stroke-width="2.5" />
+      <circle cx="${v.x}" cy="${v.y}" r="${warnR}" fill="rgba(234, 179, 8, 0.08)" stroke="#eab308" stroke-width="1.8" stroke-dasharray="7 5" />
+      <circle cx="${v.x}" cy="${v.y}" r="${alertR}" fill="rgba(220, 38, 38, 0.11)" stroke="#dc2626" stroke-width="2" />
       <!-- 加害者の移動軌跡 -->
       ${
         trailPoints
-          ? `<polyline points="${trailPoints}" fill="none" stroke="rgba(220, 38, 38, 0.45)" stroke-width="3" stroke-dasharray="5 4" />`
+          ? `<polyline points="${trailPoints}" fill="none" stroke="rgba(192, 38, 38, 0.45)" stroke-width="2.8" stroke-dasharray="5 4" />`
           : ""
       }
       <!-- 2点間の距離ライン -->
-      <line x1="${v.x}" y1="${v.y}" x2="${o.x}" y2="${o.y}" stroke="${lineColor}" stroke-width="2" stroke-dasharray="4 4" />
-      <g transform="translate(${midX}, ${midY})">
-        <rect x="-34" y="-12" width="68" height="22" rx="11" fill="#ffffff" stroke="${lineColor}" stroke-width="1.5" />
-        <text x="0" y="3" text-anchor="middle" font-size="11" font-weight="800" fill="${lineColor}">
-          ${sim.signalLost ? "途絶中" : dist + " m"}
-        </text>
-      </g>
+      <line x1="${v.x}" y1="${v.y}" x2="${o.x}" y2="${o.y}" stroke="${lineColor}" stroke-width="1.8" stroke-dasharray="4 4" />
+      ${
+        Math.hypot(v.x - o.x, v.y - o.y) > 55
+          ? `<g transform="translate(${midX}, ${midY})">
+               <rect x="-30" y="-10" width="60" height="20" rx="4" fill="rgba(255,255,255,0.94)" stroke="${lineColor}" stroke-width="1.2" />
+               <text x="0" y="3.5" text-anchor="middle" font-size="10.5" font-weight="800" fill="${lineColor}">
+                 ${sim.signalLost ? "途絶中" : dist + " m"}
+               </text>
+             </g>`
+          : ""
+      }
       <!-- 被害者ピン -->
       <g data-drag="victim" style="cursor:grab;">
-        <circle cx="${v.x}" cy="${v.y}" r="18" fill="rgba(22, 50, 92, 0.15)" />
-        <circle cx="${v.x}" cy="${v.y}" r="11" fill="#16325c" stroke="#ffffff" stroke-width="3" />
-        <text x="${v.x}" y="${v.y + 27}" text-anchor="middle" font-size="12" font-weight="800" fill="#16325c">被害者</text>
+        <circle cx="${v.x}" cy="${v.y}" r="16" fill="rgba(31, 83, 110, 0.16)" />
+        <circle cx="${v.x}" cy="${v.y}" r="10" fill="#1f536e" stroke="#ffffff" stroke-width="2.8" />
+        <rect x="${v.x - 24}" y="${vLabelY - 11}" width="48" height="17" rx="3" fill="rgba(255,255,255,0.9)" />
+        <text x="${v.x}" y="${vLabelY + 1.5}" text-anchor="middle" font-size="11" font-weight="800" fill="#163d52">被害者</text>
       </g>
       <!-- 加害者GPSピン -->
-      <g data-drag="offender" style="cursor:grab;" opacity="${sim.signalLost ? "0.55" : "1"}">
-        <circle cx="${o.x}" cy="${o.y}" r="18" fill="${sim.signalLost ? "rgba(107,114,128,0.2)" : "rgba(220,38,38,0.18)"}" />
-        <circle cx="${o.x}" cy="${o.y}" r="11" fill="${sim.signalLost ? "#6b7280" : "#dc2626"}" stroke="#ffffff" stroke-width="3" />
-        <text x="${o.x}" y="${o.y - 16}" text-anchor="middle" font-size="12" font-weight="800" fill="${sim.signalLost ? "#4b5563" : "#b91c1c"}">
-          ${sim.signalLost ? "加害者(最終位置)" : "加害者GPS"}
-        </text>
+      <g data-drag="offender" style="cursor:grab;" opacity="${sim.signalLost ? "0.6" : "1"}">
+        <circle cx="${o.x}" cy="${o.y}" r="16" fill="${sim.signalLost ? "rgba(107,114,128,0.2)" : "rgba(220,38,38,0.16)"}" />
+        <circle cx="${o.x}" cy="${o.y}" r="10" fill="${sim.signalLost ? "#6b7280" : "#dc2626"}" stroke="#ffffff" stroke-width="2.8" />
+        <rect x="${o.x - 32}" y="${oLabelY - 11}" width="64" height="17" rx="3" fill="rgba(255,255,255,0.9)" />
+        <text x="${o.x}" y="${oLabelY + 1.5}" text-anchor="middle" font-size="11" font-weight="800" fill="${sim.signalLost ? "#4b5563" : "#b91c1c"}">${oLabelText}</text>
       </g>
     `;
   }
@@ -798,8 +869,9 @@
             `<circle cx="${p.x}" cy="${p.y}" r="${i === 0 || i === r.trail.length - 1 ? 6 : 4}" fill="${r.alertCount === 0 ? "#1d6f42" : "#dc2626"}" stroke="#fff" stroke-width="2" />`
         )
         .join("")}
-      <circle cx="${v.x}" cy="${v.y}" r="10" fill="#16325c" stroke="#fff" stroke-width="2.5" />
-      <text x="${v.x}" y="${v.y + 24}" text-anchor="middle" font-size="11" font-weight="800" fill="#16325c">被害者エリア（架空）</text>
+      <circle cx="${v.x}" cy="${v.y}" r="9" fill="#1f536e" stroke="#fff" stroke-width="2.5" />
+      <rect x="${v.x - 36}" y="${v.y + 13}" width="72" height="16" rx="3" fill="rgba(255,255,255,0.9)" />
+      <text x="${v.x}" y="${v.y + 25}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#163d52">被害者エリア</text>
     `;
 
     const labels = { safe: "遵守/解除", warn: "黄警報", danger: "赤警報", lost: "灰警報", action: "対応" };
@@ -987,28 +1059,32 @@
 
     if (live.role === "offender") {
       // 加害者画面：絶対に被害者位置・距離・警報を表示しない！
-      title.textContent = "加害者の端末（実地GPS送信専用）";
+      title.textContent = "加害者端末（GPS送信専用）";
       const me = live.localRoomState.offender;
       vp.innerHTML = `
         <div class="phone-stage">
           <div class="phone-frame offender-frame">
-            <div class="phone-notch"></div>
-            <div class="phone-status-body">
-              <div class="offender-badge ${live.active ? "" : "stopped"}">
-                <span class="dot-live"></span>
-                <span>${live.active ? "位置を送っています" : "送信待機中"}</span>
+            <div class="phone-statusbar"><span>${nowTimeStr().slice(0, 5)}</span><span>4G 84%</span></div>
+            <div class="phone-appbar">GPS監視端末</div>
+            <div class="phone-inner">
+              <div class="phone-status-body">
+                <div class="offender-status-tag ${live.active ? "" : "stopped"}">
+                  <span class="dot-live"></span>
+                  <span>${live.active ? "位置を送っています" : "送信待機中"}</span>
+                </div>
+                <div class="offender-meta" style="margin-top:12px;">
+                  <div class="offender-meta-row"><span>ルーム</span><strong>${live.room}</strong></div>
+                  <div class="offender-meta-row"><span>最終送信</span><strong>${me ? nowTimeStr() : "--:--:--"}</strong></div>
+                  <div class="offender-meta-row"><span>GPS精度</span><strong>${me ? "±" + me.accuracy + " m" : "取得待ち"}</strong></div>
+                </div>
+                ${errorMsg ? `<p style="color:var(--danger); font-size:0.78rem;">${errorMsg}</p>` : ""}
               </div>
-              <div class="offender-meta" style="margin-top:12px;">
-                <div class="offender-meta-row"><span>ルーム</span><strong>${live.room}</strong></div>
-                <div class="offender-meta-row"><span>最終送信</span><strong>${me ? nowTimeStr() : "--:--:--"}</strong></div>
-                <div class="offender-meta-row"><span>GPS精度</span><strong>${me ? "±" + me.accuracy + " m" : "取得待ち"}</strong></div>
-              </div>
-              ${errorMsg ? `<p style="color:var(--danger); font-size:0.78rem;">${errorMsg}</p>` : ""}
-            </div>
-            <div class="offender-policy-note">
-              <strong>厳守仕様：</strong>加害者端末には被害者の位置・距離・接近通知は一切表示されません（サーバーからも返却しません）。
             </div>
           </div>
+          <details class="spec-disclosure">
+            <summary>仕様メモ（加害者側の非通知）</summary>
+            <p>加害者端末には被害者の位置・距離・接近通知は一切表示されません（サーバーからも返却しません）。</p>
+          </details>
         </div>
       `;
       return;
@@ -1029,7 +1105,7 @@
     live.localRoomState.alertState = state;
 
     if (live.role === "victim") {
-      title.textContent = "被害者のスマホ（実地GPS受信）";
+      title.textContent = "被害者スマホ（実地GPS受信）";
       const cls = state === "alert" ? "state-alert" : state === "lost" ? "state-lost" : "state-safe";
       const icon = state === "alert" ? "!" : state === "lost" ? "?" : "✓";
       const main =
@@ -1048,22 +1124,25 @@
       vp.innerHTML = `
         <div class="phone-stage">
           <div class="phone-frame ${cls}">
-            <div class="phone-notch"></div>
-            <div class="phone-status-body">
-              <div class="status-icon">${icon}</div>
-              <p class="victim-main-msg">${main}</p>
-              <div class="victim-divider"></div>
-              <p class="victim-sub-msg">${sub}</p>
-              ${
-                state === "alert" || state === "lost"
-                  ? `<button class="btn-center-call" type="button" onclick="alert('デモ仕様：監視センターへ通報記録を送信しました（実発信なし）')">センター直結</button>`
-                  : ""
-              }
-              <p style="font-size:0.74rem; color:var(--text-subtle); margin-top:10px;">
-                被害者GPS：${v ? "取得済 (±" + v.accuracy + "m)" : "取得待ち"} /
-                加害者GPS：${o ? "接続済" : "待機中"}
-              </p>
-              ${errorMsg ? `<p style="color:var(--danger); font-size:0.76rem;">${errorMsg}</p>` : ""}
+            <div class="phone-statusbar"><span>${nowTimeStr().slice(0, 5)}</span><span>4G 92%</span></div>
+            <div class="phone-appbar">接近通知アプリ</div>
+            <div class="phone-inner">
+              <div class="phone-status-body">
+                <div class="status-icon">${icon}</div>
+                <p class="victim-main-msg">${main}</p>
+                <div class="victim-divider"></div>
+                <p class="victim-sub-msg">${sub}</p>
+                ${
+                  state === "alert" || state === "lost"
+                    ? `<button class="btn-center-call" type="button" onclick="alert('デモ仕様：監視センターへ通報記録を送信しました（実発信なし）')">センター直結</button>`
+                    : ""
+                }
+                <p style="font-size:0.74rem; color:var(--text-subtle); margin-top:10px;">
+                  被害者GPS：${v ? "取得済 (±" + v.accuracy + "m)" : "取得待ち"} /
+                  加害者GPS：${o ? "接続済" : "待機中"}
+                </p>
+                ${errorMsg ? `<p style="color:var(--danger); font-size:0.76rem;">${errorMsg}</p>` : ""}
+              </div>
             </div>
           </div>
         </div>
@@ -1323,6 +1402,16 @@
     initMapDragging();
     loadScenario("approach", false);
     renderRecordsSummary();
+
+    // スマホプレビューのステータスバー時計を更新
+    function updatePhoneClocks() {
+      const hm = nowTimeStr().slice(0, 5);
+      document.querySelectorAll(".phone-clock").forEach((el) => {
+        el.textContent = hm;
+      });
+    }
+    updatePhoneClocks();
+    setInterval(updatePhoneClocks, 15000);
   }
 
   document.addEventListener("DOMContentLoaded", initUI);
