@@ -1184,8 +1184,7 @@
           </span>
         </div>
         <div class="center-actions">
-          <button class="btn-action btn-call-offender" type="button" onclick="window.__liveAction('offender')">📞 加害者へ電話</button>
-          <button class="btn-action btn-call-police" type="button" onclick="window.__liveAction('police')">🚓 警察へ連絡</button>
+          <button class="btn-action btn-call-police" type="button" onclick="window.__liveAction('police')">警察へ連絡</button>
           <span class="btn-action-note">※ デモでは記録のみ保存（実発信なし）</span>
         </div>
       </div>
@@ -1278,10 +1277,6 @@
     });
 
     // 監視センターの対応ボタン
-    document.getElementById("btnCenterCallOffender").addEventListener("click", () => {
-      addSimLog("action", "【センター対応】加害者へ電話し、離れるよう求めました（デモ・実発信なし）。");
-      showToast("加害者への電話対応を記録しました");
-    });
     document.getElementById("btnCenterCallPolice").addEventListener("click", () => {
       addSimLog("action", "【センター対応】状況を確認し、警察へ連絡しました（デモ・実発信なし）。");
       showToast("警察への連絡を記録しました");

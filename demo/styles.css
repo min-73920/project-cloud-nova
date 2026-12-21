@@ -848,11 +848,6 @@ button, input, select {
   cursor: pointer;
 }
 
-.btn-call-offender {
-  background: #c77700;
-  color: #fff;
-}
-
 .btn-call-police {
   background: var(--danger);
   color: #fff;
