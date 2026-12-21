@@ -3,78 +3,100 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ストーカー接近通知 — 接近検知・監視システム デモ</title>
+  <title>ストーカー接近通知 — 接近検知・監視システム</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="app-header">
     <div class="header-inner">
-      <div class="brand">
-        <h1 class="brand-title">ストーカー接近通知</h1>
-        <p class="brand-sub">接近検知・監視システム デモ</p>
+      <div class="brand-bar">
+        <div style="display:flex; align-items:baseline;">
+          <h1 class="brand-title">ストーカー接近通知</h1>
+          <p class="brand-sub">接近検知・監視システム デモ</p>
+        </div>
+        <button id="btnOpenSettingsMobile" class="btn-quiet btn-settings-mobile" type="button">
+          距離・設定
+        </button>
       </div>
 
-      <nav class="header-nav" aria-label="表示モード切替">
-        <div class="nav-tabs" role="tablist">
+      <div class="header-right">
+        <nav class="nav-tabs" role="tablist" aria-label="表示モード切替">
           <button class="nav-tab active" data-view="presentation" role="tab" aria-selected="true">
-            プレゼン（3画面同時）
+            3画面プレゼン
           </button>
           <button class="nav-tab" data-view="records" role="tab" aria-selected="false">
             記録・証明
           </button>
           <button class="nav-tab" data-view="live" role="tab" aria-selected="false">
-            実地GPSテスト
+            実地GPS
           </button>
-        </div>
-        <button id="btnOpenSettings" class="btn-outline" type="button">
+        </nav>
+        <button id="btnOpenSettings" class="btn-quiet btn-settings-desktop" type="button">
           距離・設定
         </button>
-      </nav>
+      </div>
     </div>
   </header>
 
   <main class="main-container">
     <!-- ================================================================
-         VIEW 1: プレゼンモード（3画面同時）
+         VIEW 1: 3画面プレゼン
          ================================================================ -->
     <section id="view-presentation" class="view-section active">
-      <div class="control-bar">
-        <div class="scenario-buttons">
-          <span class="scenario-label">シナリオ：</span>
-          <button class="btn-scenario scenario-danger active" data-scenario="approach" type="button">
-            ① 接近する日
-          </button>
-          <button class="btn-scenario scenario-safe" data-scenario="safe_day" type="button">
-            ② 近づかない日（0回）
-          </button>
-          <button class="btn-scenario scenario-lost" data-scenario="signal_lost" type="button">
-            ③ 通信途絶（端末の外れ・電池切れ）
-          </button>
+      <div class="control-strip">
+        <div class="control-top-row">
+          <div class="scenario-group" role="group" aria-label="シナリオ選択">
+            <button class="btn-scenario active" data-scenario="approach" type="button">
+              接近する日
+            </button>
+            <button class="btn-scenario" data-scenario="safe_day" type="button">
+              接近なし (0回)
+            </button>
+            <button class="btn-scenario" data-scenario="signal_lost" type="button">
+              通信途絶
+            </button>
+          </div>
+
+          <div class="playback-controls">
+            <button id="btnPlayPause" class="btn-primary" type="button">再生</button>
+            <button id="btnResetScenario" class="btn-quiet" type="button">リセット</button>
+            <select id="selectSpeed" class="speed-select" aria-label="再生速度">
+              <option value="1">1x</option>
+              <option value="2">2x</option>
+            </select>
+          </div>
         </div>
 
-        <div class="playback-controls">
-          <button id="btnPlayPause" class="btn-play" type="button">▶ 再生</button>
-          <button id="btnResetScenario" class="btn-outline" type="button">最初から</button>
-          <select id="selectSpeed" class="speed-select" aria-label="再生速度">
-            <option value="1">速度 1x</option>
-            <option value="2">速度 2x</option>
-          </select>
-        </div>
-
-        <div class="scenario-narration">
-          <span id="narrationText">シナリオ①：「▶ 再生」を押すと、接近検知からセンターの電話対応・離脱までを実演します。</span>
+        <div class="narration-line">
+          <span id="narrationText">「再生」を押すと、接近検知から監視センターの対応・離脱までを実演します。</span>
           <span class="narration-hint">地図上のピンはドラッグで移動できます</span>
         </div>
       </div>
 
+      <!-- スマホ・タブレット用：スクロール無しで3者のリアルタイム状態確認＆画面切替 -->
+      <div class="mobile-pane-switcher" role="tablist" aria-label="表示画面の切替">
+        <button class="pane-switch-btn active" data-pres-pane="center" type="button">
+          <span class="pane-switch-label">監視センター</span>
+          <span class="pane-switch-state num" id="switchCenterState">平常 461 m</span>
+        </button>
+        <button class="pane-switch-btn" data-pres-pane="victim" type="button">
+          <span class="pane-switch-label">被害者スマホ</span>
+          <span class="pane-switch-state" id="switchVictimState">近くにいません</span>
+        </button>
+        <button class="pane-switch-btn" data-pres-pane="offender" type="button">
+          <span class="pane-switch-label">加害者端末</span>
+          <span class="pane-switch-state" id="switchOffenderState">送信中・通知なし</span>
+        </button>
+      </div>
+
       <div class="three-col-grid">
         <!-- 左：被害者スマホ -->
-        <aside class="side-pane" aria-label="被害者スマホ画面">
+        <aside id="paneVictim" class="pres-pane" data-pane-id="victim" aria-label="被害者スマホ画面">
           <div class="pane-head">
             <h2 class="pane-title">被害者スマホ</h2>
             <span class="pane-sub">利用者B</span>
           </div>
-          <div class="phone-stage">
+          <div class="device-preview-wrap">
             <div id="victimPhoneFrame" class="phone-frame state-safe">
               <div class="phone-statusbar">
                 <span class="phone-clock">09:15</span>
@@ -92,13 +114,12 @@
                   </svg>
                 </span>
               </div>
-              <div class="phone-appbar">接近通知アプリ</div>
+              <div class="phone-appbar">接近通知</div>
               <div class="phone-inner">
                 <div class="phone-status-body">
-                  <div id="victimStatusIcon" class="status-icon" aria-hidden="true">✓</div>
+                  <div id="victimStatusIcon" class="status-mark" aria-hidden="true"></div>
                   <p id="victimMainMsg" class="victim-main-msg">今は近くにいません</p>
-                  <div class="victim-divider"></div>
-                  <p id="victimSubMsg" class="victim-sub-msg">外れ・停止時も通知</p>
+                  <p id="victimSubMsg" class="victim-sub-msg">端末の外れ・停止時も通知</p>
                   <button id="btnVictimCallCenter" class="btn-center-call" type="button" style="display:none;">
                     センター直結
                   </button>
@@ -111,84 +132,86 @@
 
                 <div id="victimMiniMapWrap" class="victim-mini-map-wrap hidden">
                   <svg id="victimMiniMapSvg" viewBox="0 0 240 130" width="100%" height="120" aria-label="被害者向け簡易位置マップ"></svg>
-                  <div id="victimMiniMapCaption" class="victim-mini-map-caption">距離：--- m</div>
+                  <div id="victimMiniMapCaption" class="victim-mini-map-caption num">距離：--- m</div>
                 </div>
               </div>
             </div>
           </div>
         </aside>
 
-        <!-- 中央：監視センター（PC） -->
-        <section class="center-pane col-center" aria-label="監視センター画面">
-          <div class="center-pane-head">
+        <!-- 中央：監視センター -->
+        <section id="paneCenter" class="pres-pane mobile-active" data-pane-id="center" aria-label="監視センター画面">
+          <div class="pane-head">
             <h2 class="pane-title">監視センター</h2>
             <span class="pane-sub">24時間監視・位置確認・対応記録</span>
           </div>
 
-          <div class="map-container">
-            <svg id="centerMapSvg" class="map-svg" viewBox="0 0 800 500" role="img" aria-label="監視センター位置マップ（みどり市 桜ヶ丘）"></svg>
-            <div class="map-area-tag">みどり市 桜ヶ丘</div>
-            <div class="map-legend">
-              <span class="legend-item"><span class="legend-dot" style="background:#1f536e;"></span>被害者</span>
-              <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span>加害者GPS</span>
-              <span class="legend-item"><span class="legend-dot" style="background:#eab308;"></span>予告距離</span>
-              <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span>接近距離</span>
+          <div class="center-surface">
+            <div class="map-container">
+              <svg id="centerMapSvg" class="map-svg" viewBox="0 0 800 500" role="img" aria-label="監視センター位置マップ（みどり市 桜ヶ丘）"></svg>
+              <div class="map-area-tag">みどり市 桜ヶ丘</div>
+              <div class="map-legend">
+                <span class="legend-item"><span class="legend-dot" style="background:#1b4965;"></span>被害者</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#b91c1c;"></span>加害者GPS</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#d97706;"></span>予告圏</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#b91c1c;"></span>接近圏</span>
+              </div>
             </div>
-          </div>
 
-          <div class="telemetry-panel">
-            <div>
-              <div class="distance-top">
-                <div>
-                  <span style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">現在の距離：</span>
-                  <span id="centerDistanceVal" class="distance-value">480 m</span>
+            <div class="center-telemetry">
+              <div>
+                <div class="distance-row">
+                  <div>
+                    <span style="font-size:0.8rem; color:var(--ink-2);">現在距離 </span>
+                    <span id="centerDistanceVal" class="distance-value">461 m</span>
+                  </div>
+                  <div id="centerThresholdsLabel" class="distance-thresholds num">
+                    予告 300m / 接近 100m / 解除 +20m
+                  </div>
                 </div>
-                <div id="centerThresholdsLabel" class="distance-thresholds">
-                  予告（監視強化）300m / 接近（通知）100m / 解除（+20m離脱で復帰）
+                <div class="distance-bar-track">
+                  <div id="distanceBarFill" class="distance-bar-fill" style="width: 24%;"></div>
                 </div>
               </div>
-              <div class="distance-bar-track">
-                <div id="distanceBarFill" class="distance-bar-fill" style="width: 20%;"></div>
-              </div>
-            </div>
 
-            <div id="centerAlertBox" class="alert-box">
-              <div class="alert-header-row">
-                <span id="centerAlertBadge" class="alert-badge">平常監視中</span>
-                <span id="centerSignalStatus" style="font-size:0.76rem; color:var(--text-muted); font-weight:700;">
-                  GPS受信：正常
-                </span>
+              <div id="centerAlertBox" class="status-banner">
+                <div class="status-head-row">
+                  <span id="centerAlertBadge" class="status-title">平常監視中</span>
+                  <span id="centerSignalStatus" class="num" style="font-size:0.78rem; color:var(--ink-2);">
+                    GPS受信：正常
+                  </span>
+                </div>
+                <p id="centerAlertDesc" class="alert-desc">
+                  加害者は予告距離の外側にいます。被害者スマホには「今は近くにいません」と表示されています。
+                </p>
+                <div class="center-actions">
+                  <button id="btnCenterCallPolice" class="btn-police" type="button">
+                    警察へ連絡
+                  </button>
+                  <span class="btn-action-note">デモでは記録のみ保存（実発信なし）</span>
+                </div>
               </div>
-              <p id="centerAlertDesc" class="alert-desc">
-                加害者は予告距離の外側にいます。被害者スマホには「今は近くにいません」と表示されています。
-              </p>
-              <div class="center-actions">
-                <button id="btnCenterCallPolice" class="btn-action btn-call-police" type="button">
-                  警察へ連絡
-                </button>
-                <span class="btn-action-note">※ デモでは記録のみ保存（実発信なし）</span>
-              </div>
-            </div>
 
-            <div class="log-panel">
-              <div class="log-panel-head">
-                <span>対応タイムライン</span>
-                <button id="btnGoRecordsFromCenter" class="btn-outline" style="padding:3px 8px; font-size:0.74rem;" type="button">
-                  過去記録を見る →
-                </button>
+              <div class="log-section">
+                <div class="log-head">
+                  <span>対応タイムライン</span>
+                  <button id="btnGoRecordsFromCenter" class="btn-quiet" style="padding:3px 10px; font-size:0.76rem;" type="button">
+                    過去記録を見る
+                  </button>
+                </div>
+                <ul id="centerLogList" class="log-list"></ul>
               </div>
-              <ul id="centerLogList" class="log-list"></ul>
             </div>
           </div>
         </section>
 
         <!-- 右：加害者端末（通知一切なし） -->
-        <aside class="side-pane" aria-label="加害者端末画面">
+        <aside id="paneOffender" class="pres-pane" data-pane-id="offender" aria-label="加害者端末画面">
           <div class="pane-head">
             <h2 class="pane-title">加害者端末</h2>
             <span class="pane-sub">対象者A</span>
           </div>
-          <div class="phone-stage">
+          <div class="device-preview-wrap">
             <div id="offenderPhoneFrame" class="phone-frame offender-frame">
               <div class="phone-statusbar">
                 <span class="phone-clock">09:15</span>
@@ -206,28 +229,28 @@
                   </svg>
                 </span>
               </div>
-              <div class="phone-appbar">GPS監視端末</div>
+              <div class="phone-appbar">位置送信端末</div>
               <div class="phone-inner">
-                <div class="phone-status-body">
-                  <div id="offenderStatusBadge" class="offender-status-tag">
+                <div class="phone-status-body" style="justify-content:flex-start; padding-top:24px;">
+                  <div id="offenderStatusBadge" class="offender-state-line">
                     <span class="dot-live"></span>
                     <span id="offenderStatusText">位置を送っています</span>
                   </div>
 
-                  <div class="offender-meta" style="margin-top:8px;">
-                    <div class="offender-meta-row">
+                  <div class="kv-list">
+                    <div class="kv-row">
                       <span>端末ID</span>
                       <strong>GPS-DEMO-001</strong>
                     </div>
-                    <div class="offender-meta-row">
+                    <div class="kv-row">
                       <span>装着状態</span>
-                      <strong id="offenderWearState">正常（装着中）</strong>
+                      <strong id="offenderWearState">正常</strong>
                     </div>
-                    <div class="offender-meta-row">
+                    <div class="kv-row">
                       <span>電池残量</span>
                       <strong id="offenderBatteryText">84%</strong>
                     </div>
-                    <div class="offender-meta-row">
+                    <div class="kv-row">
                       <span>最終送信</span>
                       <strong id="offenderLastSent">--:--:--</strong>
                     </div>
@@ -236,8 +259,8 @@
               </div>
             </div>
 
-            <div class="offender-sim-controls">
-              <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer; font-weight:700; color:var(--text);">
+            <div class="sim-toggle-bar">
+              <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer; font-weight:500;">
                 <span>端末の外れ・電池切れを再現</span>
                 <input id="chkSimulateSignalLost" type="checkbox">
               </label>
@@ -258,51 +281,51 @@
          VIEW 2: 記録・証明ビュー
          ================================================================ -->
     <section id="view-records" class="view-section">
-      <div class="summary-cards">
-        <div class="stat-card">
+      <div class="metrics-strip">
+        <div class="metric-cell">
           <div class="stat-label">監視対象者</div>
           <div class="stat-value">対象者A</div>
-          <div class="stat-note">端末ID: GPS-DEMO-001 / 禁止命令対象</div>
+          <div class="stat-note">端末ID: GPS-DEMO-001</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-label">直近14日間の接近回数 0 回の遵守日</div>
+        <div class="metric-cell">
+          <div class="stat-label">直近14日間の接近 0 回の遵守日</div>
           <div id="statSafeDays" class="stat-value safe">13 / 14 日</div>
-          <div class="stat-note">被害者の証言だけに頼らず客観記録で証明</div>
+          <div class="stat-note">証言だけに頼らず客観記録で証明</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-label">期間中の接近警報（赤）合計</div>
+        <div class="metric-cell">
+          <div class="stat-label">期間中の接近警報合計</div>
           <div id="statTotalAlerts" class="stat-value">1 回</div>
-          <div class="stat-note">0回の日は「命令を守っていた」証拠となる</div>
+          <div class="stat-note">0回の日は命令遵守の証拠となる</div>
         </div>
-        <div class="stat-card">
+        <div class="metric-cell">
           <div class="stat-label">記録の保全状態</div>
-          <div class="stat-value" style="font-size:1.1rem; color:var(--safe);">別環境へ二重保管済</div>
-          <div class="stat-note">運用業者交代等による記録消失を防止</div>
+          <div class="stat-value safe" style="font-size:1.15rem;">別環境へ二重保管済</div>
+          <div class="stat-note">業者交代等による記録消失を防止</div>
         </div>
       </div>
 
       <div class="records-grid">
-        <div class="records-box">
-          <div class="records-box-head">
+        <div class="panel-surface">
+          <div class="panel-head">
             <h2 class="pane-title">日別 接近記録（直近14日間）</h2>
             <span class="pane-sub">日付を選択</span>
           </div>
           <ul id="recordDayList" class="day-list"></ul>
         </div>
 
-        <div class="records-box">
-          <div class="records-box-head">
+        <div class="panel-surface">
+          <div class="panel-head">
             <h2 id="recordDetailTitle" class="pane-title">記録詳細</h2>
-            <span id="recordDetailBadge" class="day-count-badge zero">接近 0 回</span>
+            <span id="recordDetailBadge" class="day-count zero">接近 0 回</span>
           </div>
-          <div style="padding:14px; display:flex; flex-direction:column; gap:12px;">
-            <div class="map-container">
+          <div style="padding:16px; display:flex; flex-direction:column; gap:16px;">
+            <div class="map-container" style="border:1px solid var(--line); border-radius:var(--r-sm); overflow:hidden;">
               <svg id="recordMapSvg" class="map-svg" viewBox="0 0 800 420" role="img" aria-label="選択した日の移動軌跡マップ"></svg>
               <div class="map-area-tag">みどり市 桜ヶ丘</div>
             </div>
-            <div id="recordDetailSummary" style="font-size:0.86rem; color:var(--text); background:var(--surface-soft); padding:10px 12px; border-radius:6px; border:1px solid var(--border-subtle);"></div>
-            <div class="log-panel" style="border-top:none; padding-top:0;">
-              <div class="log-panel-head"><span>当日のイベント・対応履歴</span></div>
+            <div id="recordDetailSummary" style="font-size:0.86rem; color:var(--ink); background:var(--surface-subtle); padding:12px 16px; border-radius:var(--r-sm);"></div>
+            <div class="log-section" style="border-top:none; padding-top:0;">
+              <div class="log-head"><span>当日のイベント・対応履歴</span></div>
               <ul id="recordDetailEvents" class="log-list"></ul>
             </div>
           </div>
@@ -311,14 +334,17 @@
     </section>
 
     <!-- ================================================================
-         VIEW 3: 実地GPSモード（スマホ2台＋PC）
+         VIEW 3: 実地GPS（単一フラットアプリ面・専用URL時はフルスクリーンアプリ化）
          ================================================================ -->
     <section id="view-live" class="view-section">
-      <div class="live-grid">
-        <div class="card-box">
-          <h2>実地 GPS テスト設定</h2>
-          <div class="privacy-banner">
-            <strong>プライバシー保護：</strong>実地GPSの位置データはサーバーのメモリ上のみで扱い、ファイル保存しません。テスト後は下のボタンで即座に消去できます。
+      <div id="liveDrawerBackdrop" class="drawer-backdrop"></div>
+
+      <div class="live-shell">
+        <!-- PCでは左サイドバー、スマホおよび専用アプリモードでは「設定・切替」ボトムシートとして収納 -->
+        <aside id="liveSidebar" class="live-sidebar" aria-label="実地GPS設定">
+          <div class="sidebar-drawer-head">
+            <h2 style="margin:0;">設定・役割切替</h2>
+            <button id="btnCloseLiveDrawer" class="btn-quiet btn-live-drawer" type="button">閉じる</button>
           </div>
 
           <div class="form-group">
@@ -328,50 +354,63 @@
 
           <div class="form-group">
             <label>この端末の役割</label>
-            <div class="role-choice-grid">
+            <div class="role-list">
               <button class="role-choice-btn active" data-live-role="victim" type="button">
                 <strong>被害者スマホ</strong>
-                <span>実GPSを送信し、接近距離に入ると通知</span>
+                <span>GPSを送信し、接近距離に入ると警告</span>
               </button>
               <button class="role-choice-btn" data-live-role="offender" type="button">
                 <strong>加害者端末</strong>
-                <span>実GPSを送信のみ（接近通知は非表示）</span>
+                <span>GPSを送信のみ（接近通知は非表示）</span>
               </button>
               <button class="role-choice-btn" data-live-role="center" type="button">
-                <strong>監視センター（PC）</strong>
-                <span>2台のGPS距離・警報・対応記録を表示</span>
+                <strong>監視センター</strong>
+                <span>2台の距離・警報・対応記録を表示</span>
               </button>
             </div>
           </div>
 
-          <div style="display:flex; gap:8px; margin-bottom:10px;">
-            <button id="btnStartLive" class="btn-play" style="flex:1;" type="button">実地GPSを開始</button>
-            <button id="btnStopLive" class="btn-outline" type="button" disabled>停止</button>
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <button id="btnOpenSettingsFromDrawer" class="btn-quiet" style="flex:1;" type="button">
+              通知距離を変更
+            </button>
           </div>
 
           <button id="btnClearLiveData" class="btn-danger-outline" type="button">
-            実地テストの位置データを今すぐ消去
+            実地テストの位置データを消去
           </button>
 
-          <p id="liveConnectionInfo" style="font-size:0.76rem; color:var(--text-muted); margin-top:10px; line-height:1.5;">
-            接続状態：待機中
+          <p id="liveConnectionInfo" style="font-size:0.76rem; color:var(--ink-2); margin:12px 0 0; line-height:1.55;">
+            接続状態：待機中（位置データはメモリ上のみで扱いファイル保存しません）
           </p>
 
           <details class="spec-disclosure" style="max-width:none; margin-top:8px;">
             <summary>テスト準備手順（運用者向け）</summary>
             <p>
-              スマホ2台で実地テストする場合は PC で <code>python demo/server.py</code> を起動して HTTPS 公開し、各端末で同じルームIDを開いてください（詳細は <code>demo/README.md</code>）。単体HTML時は同一ブラウザ別タブ間で同期します。
+              スマホ2台で実地テストする場合は PC で <code>python demo/server.py</code> を起動して HTTPS 公開し、各端末で同じルームIDを開いてください（詳細は <code>demo/README.md</code>）。
             </p>
           </details>
-        </div>
 
-        <div class="card-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-            <h2 id="livePanelTitle" style="margin:0;">実地GPS ライブ画面</h2>
-            <span id="liveModeBadge" class="pane-sub">待機中</span>
+          <div class="standalone-exit-row">
+            <button id="btnExitStandalone" class="btn-quiet" style="width:100%;" type="button">
+              3画面プレゼン・全体画面を開く
+            </button>
+          </div>
+        </aside>
+
+        <!-- 単一フラットアプリ画面（カード入れ子ゼロ！） -->
+        <div id="liveAppSurface" class="live-app-surface">
+          <div class="live-app-topbar">
+            <h2 id="livePanelTitle" class="live-app-title">接近通知</h2>
+            <div class="live-app-meta">
+              <span id="liveModeBadge" class="num">待機中</span>
+              <button id="btnOpenLiveDrawer" class="btn-quiet btn-live-drawer" type="button">
+                設定・切替
+              </button>
+            </div>
           </div>
 
-          <div id="liveRoleViewport"></div>
+          <div id="liveRoleViewport" class="live-app-body"></div>
         </div>
       </div>
     </section>
@@ -383,37 +422,37 @@
   </footer>
 
   <!-- ================================================================
-       設定モーダル
+       通知距離・判定設定モーダル
        ================================================================ -->
   <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="modal-card">
       <div class="modal-head">
         <h3 id="settingsTitle">通知距離・判定設定</h3>
-        <button id="btnCloseSettings" class="btn-outline" type="button">閉じる</button>
+        <button id="btnCloseSettings" class="btn-quiet" type="button">閉じる</button>
       </div>
       <div class="modal-body">
         <div class="setting-row">
           <div class="setting-row-top">
-            <label for="rangeWarnDist">予告距離（センター黄警報）</label>
-            <span id="valWarnDist">300 m</span>
+            <label for="rangeWarnDist">予告距離（センター先行監視）</label>
+            <span id="valWarnDist" class="num">300 m</span>
           </div>
           <input id="rangeWarnDist" type="range" min="100" max="1000" step="10" value="300">
-          <span class="setting-note">初期値 300m（仮）。接近距離より大きい値になります。</span>
+          <span class="setting-note">初期値 300m。接近距離より大きい値になります。</span>
         </div>
 
         <div class="setting-row">
           <div class="setting-row-top">
-            <label for="rangeAlertDist">接近距離（被害者通知・センター赤警報）</label>
-            <span id="valAlertDist">100 m</span>
+            <label for="rangeAlertDist">接近距離（被害者通知・赤警報）</label>
+            <span id="valAlertDist" class="num">100 m</span>
           </div>
           <input id="rangeAlertDist" type="range" min="20" max="500" step="10" value="100">
-          <span class="setting-note">初期値 100m（仮）。歩いて実地テストしやすい値に変更できます。</span>
+          <span class="setting-note">初期値 100m。歩いて試しやすい距離に変更できます。</span>
         </div>
 
         <div class="setting-row">
           <div class="setting-row-top">
-            <label for="rangeReleaseBuf">解除バッファ（接近距離 ＋ この値で解除）</label>
-            <span id="valReleaseBuf">+20 m</span>
+            <label for="rangeReleaseBuf">解除バッファ（接近距離＋この値で解除）</label>
+            <span id="valReleaseBuf" class="num">+20 m</span>
           </div>
           <input id="rangeReleaseBuf" type="range" min="0" max="100" step="5" value="20">
           <span class="setting-note">境界付近での通知のバタつきを防ぎます。</span>
@@ -422,22 +461,22 @@
         <div class="setting-row">
           <div class="setting-row-top">
             <label for="rangeLostSec">通信途絶判定（外れ・電池切れ）</label>
-            <span id="valLostSec">30 秒</span>
+            <span id="valLostSec" class="num">30 秒</span>
           </div>
           <input id="rangeLostSec" type="range" min="5" max="120" step="5" value="30">
-          <span class="setting-note">初期値 30秒（仮）。この時間GPSが届かないと灰警報を出します。</span>
+          <span class="setting-note">初期値 30秒。この時間GPSが届かないと異常を通知します。</span>
         </div>
 
         <div class="setting-row">
-          <label style="display:flex; align-items:center; justify-content:space-between; font-size:0.85rem; font-weight:700; cursor:pointer;">
+          <label style="display:flex; align-items:center; justify-content:space-between; font-size:0.85rem; font-weight:500; cursor:pointer;">
             <span>警報サウンド</span>
             <input id="chkSoundEnabled" type="checkbox" checked>
           </label>
         </div>
       </div>
       <div class="modal-foot">
-        <button id="btnResetSettings" class="btn-outline" type="button">初期値に戻す</button>
-        <button id="btnApplySettings" class="btn-play" type="button">適用する</button>
+        <button id="btnResetSettings" class="btn-quiet" type="button">初期値に戻す</button>
+        <button id="btnApplySettings" class="btn-primary" type="button">適用する</button>
       </div>
     </div>
   </div>
