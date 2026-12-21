@@ -59,13 +59,23 @@
         { t: 1.0, x: 110, y: 65 },   // 安全圏へ完全離脱
       ],
       narration: (p, state) => {
-        if (p === 0) return "シナリオ①：「▶ 再生」を押すと、加害者が近づき、予告→接近→センターから電話→離脱の流れを実演します。";
-        if (p < 0.25) return "加害者が桜ヶ丘駅北側から移動中。まだ予告距離の外なので、被害者は安心して過ごせています。";
-        if (p < 0.45) return "【予告距離に進入】センターに黄警報が出ます。被害者にはまだ通知せず、センターが先回りで注視します。";
-        if (p < 0.58) return "【接近距離に進入】被害者が目撃する前にスマホへ「近づいています」と通知！加害者側には一切通知が出ません。";
-        if (p < 0.75) return "【センターから加害者へ電話】監視センターが加害者へ直接電話し、離れるよう求めます。";
-        if (state === "safe") return "【離脱確認】接近距離＋20mより離れたため被害者画面は「今は近くにいません」に戻り、全経緯が記録されました。";
-        return "加害者が反転して離れています。距離の回復を監視センターが確認中です。";
+        if (p === 0) return "シナリオ①：「▶ 再生」を押すと、接近検知から監視センターの対応・離脱までを自動で実演します。";
+        if (state === "alert") {
+          if (sim.autoCalledOffenderInScenario) {
+            return "【監視センターが対応】センターから加害者へ電話して離れるよう要請中。被害者スマホには接近警告が出ていますが、加害者端末には通知が出ません。";
+          }
+          return `【接近距離（${config.alertDist}m）に進入】被害者が目撃する前にスマホへ「近づいています」と通知！加害者側には一切通知が出ません。`;
+        }
+        if (state === "warn") {
+          if (sim.autoCalledOffenderInScenario || p >= 0.58) {
+            return `【接近解除・離脱中】接近距離＋${config.releaseBuf}mより離れたため、被害者スマホは「今は近くにいません」に戻りました。センターは予告圏外へ離れるまで監視を続けます。`;
+          }
+          return `【予告距離（${config.warnDist}m）に進入】センターに黄警報が出ます。被害者にはまだ通知せず、センターが先回りで注視します。`;
+        }
+        if (p >= 0.6) {
+          return "【安全圏へ完全離脱】予告距離の外へ離れ平常監視に戻りました。接近から離脱までの全経緯が記録に残ります。";
+        }
+        return "加害者が桜ヶ丘駅北側から移動中。まだ予告距離の外なので、被害者は安心して過ごせています。";
       },
     },
     safe_day: {
@@ -490,17 +500,25 @@
 
     if (triggerEvents && nextState !== prevState) {
       if (nextState === "warn") {
-        playTone("warn");
-        addSimLog("warn", `予告距離（${config.warnDist}m）に進入（現在 ${dist}m）。センターで監視強化。`);
+        if (prevState === "alert") {
+          sim.victimCalledCenter = false;
+          addSimLog(
+            "safe",
+            `接近距離＋${config.releaseBuf}mより離れたため接近警報を解除（現在 ${dist}m）。被害者画面は「今は近くにいません」に復帰（センターは予告圏内の監視を継続）。`
+          );
+        } else {
+          playTone("warn");
+          addSimLog("warn", `予告距離（${config.warnDist}m）に進入（現在 ${dist}m）。センターで監視強化（被害者へはまだ通知せず）。`);
+        }
       } else if (nextState === "alert") {
         playTone("danger");
         addSimLog("danger", `接近距離（${config.alertDist}m）に進入（現在 ${dist}m）。被害者スマホへ接近通知を送信！`);
       } else if (nextState === "lost") {
         playTone("lost");
-        addSimLog("lost", `加害者端末の位置情報が ${config.lostSec} 秒途絶（外れ・電池切れの疑い）。被害者へ確認不可を通知。`);
+        addSimLog("lost", `加害者端末の位置情報が ${config.lostSec} 秒途絶（端末の外れ・電池切れの疑い）。被害者へ確認不可を通知。`);
       } else if (nextState === "safe") {
         sim.victimCalledCenter = false;
-        addSimLog("safe", `安全圏へ離脱（現在 ${dist}m）。被害者画面は「今は近くにいません」に復帰。`);
+        addSimLog("safe", `予告距離（${config.warnDist}m）の外へ離脱（現在 ${dist}m）。平常監視に戻りました。`);
       }
     }
 
@@ -551,7 +569,7 @@
     alertBox.className = "alert-box";
 
     document.getElementById("centerThresholdsLabel").textContent =
-      `予告 ${config.warnDist}m / 接近 ${config.alertDist}m / 解除 +${config.releaseBuf}m`;
+      `予告（監視強化）${config.warnDist}m / 接近（通知）${config.alertDist}m / 解除（+${config.releaseBuf}m離脱で復帰）`;
 
     const pct = Math.max(4, Math.min(100, Math.round((1 - dist / 600) * 100)));
     barFill.style.width = `${sim.signalLost ? 100 : pct}%`;
@@ -910,8 +928,8 @@
     document.getElementById("liveModeBadge").textContent =
       live.serverAvailable ? `サーバー連携中 (${live.room})` : `ローカル別タブ連携 (${live.room})`;
     document.getElementById("liveConnectionInfo").textContent = live.serverAvailable
-      ? `接続先：${window.location.origin}（スマホ2台＋PCで実地GPS連携中）`
-      : "オフライン動作中：同じブラウザの別タブで開くと役割間でリアルタイム同期できます。スマホ2台で試す場合は python demo/server.py を起動してください。";
+      ? `接続状態：オンライン（ルーム ${live.room} でリアルタイム連携中）`
+      : "接続状態：ローカル待機中（同一ブラウザの別タブ間で同期可能）";
 
     // BroadcastChannel（サーバーなしでも別タブ間で検証可能）
     if ("BroadcastChannel" in window) {
@@ -1077,6 +1095,11 @@
                   <div class="offender-meta-row"><span>最終送信</span><strong>${me ? nowTimeStr() : "--:--:--"}</strong></div>
                   <div class="offender-meta-row"><span>GPS精度</span><strong>${me ? "±" + me.accuracy + " m" : "取得待ち"}</strong></div>
                 </div>
+                ${
+                  !live.active
+                    ? `<button class="btn-play" style="width:100%; margin-top:10px;" type="button" onclick="document.getElementById('btnStartLive').click()">▶ GPS送信を開始</button>`
+                    : ""
+                }
                 ${errorMsg ? `<p style="color:var(--danger); font-size:0.78rem;">${errorMsg}</p>` : ""}
               </div>
             </div>
@@ -1138,9 +1161,14 @@
                     : ""
                 }
                 <p style="font-size:0.74rem; color:var(--text-subtle); margin-top:10px;">
-                  被害者GPS：${v ? "取得済 (±" + v.accuracy + "m)" : "取得待ち"} /
+                  被害者GPS：${v ? "取得済 (±" + v.accuracy + "m)" : "待機中"} /
                   加害者GPS：${o ? "接続済" : "待機中"}
                 </p>
+                ${
+                  !live.active
+                    ? `<button class="btn-play" style="width:100%; margin-top:8px;" type="button" onclick="document.getElementById('btnStartLive').click()">▶ 実地GPSを開始</button>`
+                    : ""
+                }
                 ${errorMsg ? `<p style="color:var(--danger); font-size:0.76rem;">${errorMsg}</p>` : ""}
               </div>
             </div>
@@ -1397,6 +1425,7 @@
     initMapDragging();
     loadScenario("approach", false);
     renderRecordsSummary();
+    renderLiveViewport();
 
     // スマホプレビューのステータスバー時計を更新
     function updatePhoneClocks() {

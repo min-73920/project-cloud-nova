@@ -48,7 +48,7 @@
             ② 近づかない日（0回）
           </button>
           <button class="btn-scenario scenario-lost" data-scenario="signal_lost" type="button">
-            ③ 通信途絶（外れ・電池切れ）
+            ③ 通信途絶（端末の外れ・電池切れ）
           </button>
         </div>
 
@@ -144,7 +144,7 @@
                   <span id="centerDistanceVal" class="distance-value">480 m</span>
                 </div>
                 <div id="centerThresholdsLabel" class="distance-thresholds">
-                  予告 300m / 接近 100m / 解除 +20m
+                  予告（監視強化）300m / 接近（通知）100m / 解除（+20m離脱で復帰）
                 </div>
               </div>
               <div class="distance-bar-track">
@@ -238,7 +238,7 @@
 
             <div class="offender-sim-controls">
               <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer; font-weight:700; color:var(--text);">
-                <span>外れ・電池切れを再現</span>
+                <span>端末の外れ・電池切れを再現</span>
                 <input id="chkSimulateSignalLost" type="checkbox">
               </label>
             </div>
@@ -354,8 +354,15 @@
           </button>
 
           <p id="liveConnectionInfo" style="font-size:0.76rem; color:var(--text-muted); margin-top:10px; line-height:1.5;">
-            接続方式：待機中（<code>server.py</code> 起動時はスマホ2台で通信、単体HTML時は同一ブラウザ別タブ間で同期）
+            接続状態：待機中
           </p>
+
+          <details class="spec-disclosure" style="max-width:none; margin-top:8px;">
+            <summary>テスト準備手順（運用者向け）</summary>
+            <p>
+              スマホ2台で実地テストする場合は PC で <code>python demo/server.py</code> を起動して HTTPS 公開し、各端末で同じルームIDを開いてください（詳細は <code>demo/README.md</code>）。単体HTML時は同一ブラウザ別タブ間で同期します。
+            </p>
+          </details>
         </div>
 
         <div class="card-box">
@@ -364,15 +371,7 @@
             <span id="liveModeBadge" class="pane-sub">待機中</span>
           </div>
 
-          <div id="liveRoleViewport">
-            <p style="color:var(--text-muted); font-size:0.88rem; line-height:1.6;">
-              左のメニューから役割を選び、「実地GPSを開始」を押してください。<br><br>
-              <strong>スマホ2台で試す手順：</strong><br>
-              1. PCで <code>python demo/server.py</code> を起動し HTTPS URL を発行（手順は <code>demo/README.md</code>）<br>
-              2. スマホAを「被害者」、スマホBを「加害者」、PCを「監視センター」で同じルームIDを開く<br>
-              3. 実際に歩いて接近距離に入ると、被害者スマホとセンターに警報が出ます（加害者スマホには通知が出ません）
-            </p>
-          </div>
+          <div id="liveRoleViewport"></div>
         </div>
       </div>
     </section>
